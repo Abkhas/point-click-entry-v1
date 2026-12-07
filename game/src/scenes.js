@@ -1,10 +1,11 @@
-// The Last Telegram Office, 1947 — scenes.
-// One job: paint the two scenes and Elias. All art is code: no images, no
-// network. The office lamp pool is the brightest region of the frame — warm
-// amber against cold blue rain — so the cover never compresses to black.
+// Toko Kelontong Ajaib — The Little Magic Shop — scenes.
+// One job: paint the two scenes, Nia and Kiko. All art is code: no images,
+// no network. The firefly jars are the brightest region of every frame —
+// warm amber and green glow against deep teal dusk — so the cover never
+// compresses to black and the shopkeeper reads by silhouette at 300 px.
 import { PALETTE, CONFIG } from './config.js';
 
-// Deterministic rain: seeded, so the same state paints the same frame twice.
+// Deterministic flicker: seeded, so the same state paints the same frame twice.
 export function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -39,231 +40,276 @@ function plate(ctx, x, y, text, font, fg, bg) {
   ctx.textBaseline = 'alphabetic';
 }
 
-// Elias, the clerk: bow tie, green visor, white shirt, dark suit. He reads by
-// silhouette — visor brim, bow tie, and the white shirt V are the tells.
-export function drawElias(ctx, x, y, facing, t) {
-  const bob = Math.sin(t * 1.4) * 1.5;
+// Nia, the shopkeeper: bun, shawl, apron. She reads by silhouette — the bun
+// on top, the shawl's triangle, the apron's pale panel are the tells.
+export function drawNia(ctx, x, y, facing, t) {
+  const bob = Math.sin(t * 1.2) * 1.5;
   ctx.save();
   ctx.translate(x, y + bob);
   ctx.scale(facing, 1);
-  // Suit body.
-  ctx.fillStyle = PALETTE.suit;
-  rr(ctx, -34, -118, 68, 118, 14);
+  // Long skirt / dress under the counter line.
+  ctx.fillStyle = '#5e3a5a';
+  rr(ctx, -30, -96, 60, 96, 12);
   ctx.fill();
-  // White shirt V.
-  ctx.fillStyle = PALETTE.shirt;
+  // Apron: pale panel over the dress.
+  ctx.fillStyle = PALETTE.apron;
   ctx.beginPath();
-  ctx.moveTo(-14, -116); ctx.lineTo(14, -116); ctx.lineTo(0, -78);
+  ctx.moveTo(-20, -92); ctx.lineTo(20, -92); ctx.lineTo(14, -30); ctx.lineTo(-14, -30);
   ctx.closePath(); ctx.fill();
-  // Bow tie.
-  ctx.fillStyle = '#8c2f2f';
+  // Shawl: deep red triangle over the shoulders.
+  ctx.fillStyle = PALETTE.shawl;
   ctx.beginPath();
-  ctx.moveTo(-12, -108); ctx.lineTo(0, -100); ctx.lineTo(-12, -94);
+  ctx.moveTo(-30, -96); ctx.lineTo(30, -96); ctx.lineTo(0, -58);
   ctx.closePath(); ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(12, -108); ctx.lineTo(0, -100); ctx.lineTo(12, -94);
-  ctx.closePath(); ctx.fill();
-  ctx.fillRect(-2, -104, 4, 8);
-  // Head + visor.
-  ctx.fillStyle = '#d9b48f';
-  ctx.beginPath(); ctx.arc(0, -138, 20, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = PALETTE.visor;
-  ctx.beginPath(); ctx.arc(0, -144, 20, Math.PI, 0); ctx.fill();
-  ctx.fillRect(-22, -146, 44, 7);
-  // One eye, looking at the key.
-  ctx.fillStyle = '#14100c';
-  ctx.beginPath(); ctx.arc(8, -136, 2.5, 0, Math.PI * 2); ctx.fill();
-  // Arm reaching toward the key.
-  ctx.strokeStyle = PALETTE.suit;
-  ctx.lineWidth = 13;
+  // Arms: one resting on the counter, one toward the scale.
+  ctx.strokeStyle = '#5e3a5a';
+  ctx.lineWidth = 12;
   ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(20, -96); ctx.lineTo(52, -62); ctx.lineTo(74, -58); ctx.stroke();
-  ctx.fillStyle = '#d9b48f';
-  ctx.beginPath(); ctx.arc(76, -58, 8, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-24, -88); ctx.lineTo(-40, -48); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(24, -88); ctx.lineTo(52, -58); ctx.lineTo(72, -56); ctx.stroke();
+  ctx.fillStyle = '#e8b48f';
+  ctx.beginPath(); ctx.arc(-42, -46, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(74, -56, 7, 0, Math.PI * 2); ctx.fill();
+  // Head + bun.
+  ctx.fillStyle = '#e8b48f';
+  ctx.beginPath(); ctx.arc(0, -118, 19, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#3a2a1c';
+  ctx.beginPath(); ctx.arc(0, -124, 19, Math.PI, 0); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -140, 9, 0, Math.PI * 2); ctx.fill();
+  // One warm eye, looking at the customer.
+  ctx.fillStyle = '#241812';
+  ctx.beginPath(); ctx.arc(8, -118, 2.5, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 
-function drawRain(ctx, x0, y0, w, h, t, seed) {
-  const rnd = mulberry32(seed);
+// Kiko, the orange cat: curled on the counter, tail flicking, always watching.
+export function drawKiko(ctx, x, y, t, purring) {
+  const tail = Math.sin(t * 2.2) * 6;
   ctx.save();
-  ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
-  ctx.strokeStyle = 'rgba(150, 190, 230, 0.55)';
-  ctx.lineWidth = 1.5;
-  for (let i = 0; i < 42; i++) {
-    const rx = x0 + rnd() * w;
-    const ry = y0 + ((rnd() * h + t * 90) % h);
-    ctx.beginPath();
-    ctx.moveTo(rx, ry);
-    ctx.lineTo(rx - 5, ry + 16);
-    ctx.stroke();
+  ctx.translate(x, y);
+  // Tail, curled around the body.
+  ctx.strokeStyle = PALETTE.catOrange;
+  ctx.lineWidth = 9;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-28, 6);
+  ctx.quadraticCurveTo(-52, 14 + tail, -40, -12 + tail);
+  ctx.stroke();
+  // Curled body.
+  ctx.fillStyle = PALETTE.catOrange;
+  ctx.beginPath(); ctx.ellipse(0, 0, 34, 20, 0, 0, Math.PI * 2); ctx.fill();
+  // Cream belly patch.
+  ctx.fillStyle = PALETTE.catCream;
+  ctx.beginPath(); ctx.ellipse(4, 6, 20, 10, 0, 0, Math.PI * 2); ctx.fill();
+  // Head, ears, stripes.
+  ctx.beginPath(); ctx.arc(30, -16, 15, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = PALETTE.catOrange;
+  ctx.beginPath(); ctx.moveTo(20, -28); ctx.lineTo(24, -40); ctx.lineTo(30, -28); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(34, -30); ctx.lineTo(40, -40); ctx.lineTo(44, -28); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#b06a28';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-8, -14); ctx.lineTo(-8, -4); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(2, -16); ctx.lineTo(2, -6); ctx.stroke();
+  // Eye: open and watching, half-closed when purring.
+  ctx.fillStyle = '#241812';
+  if (purring) {
+    ctx.beginPath(); ctx.moveTo(34, -16); ctx.lineTo(42, -16); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc(38, -16, 2.5, 0, Math.PI * 2); ctx.fill();
+  }
+  // Purr marks when he approves.
+  if (purring) {
+    ctx.fillStyle = '#ffd98a';
+    ctx.font = '700 15px Georgia, serif';
+    ctx.fillText('♪', 52, -34);
   }
   ctx.restore();
 }
 
+function drawFireflyJar(ctx, x, y, r, t, seed, bright) {
+  // The brightest region of the frame: green-gold glow, then glass, then flies.
+  const glow = ctx.createRadialGradient(x, y, 4, x, y, r + 46);
+  glow.addColorStop(0, bright ? 'rgba(200, 255, 122, 0.75)' : 'rgba(200, 255, 122, 0.45)');
+  glow.addColorStop(0.6, 'rgba(200, 255, 122, 0.16)');
+  glow.addColorStop(1, 'rgba(200, 255, 122, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - r - 50, y - r - 50, r * 2 + 100, r * 2 + 100);
+  ctx.fillStyle = 'rgba(244, 255, 208, 0.28)';
+  rr(ctx, x - r * 0.62, y - r * 0.8, r * 1.24, r * 1.6, r * 0.4);
+  ctx.fill();
+  ctx.strokeStyle = '#8a6a2a';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = '#d9a441';
+  ctx.fillRect(x - r * 0.5, y - r * 0.95, r, 8);
+  const rnd = mulberry32(seed);
+  for (let i = 0; i < 5; i++) {
+    const fx = x + (rnd() - 0.5) * r * 1.1;
+    const fy = y + (rnd() - 0.5) * r * 1.2;
+    const blink = 0.55 + 0.45 * Math.sin(t * 3 + i * 2.1);
+    ctx.fillStyle = `rgba(244, 255, 208, ${blink})`;
+    ctx.beginPath(); ctx.arc(fx, fy, 3.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(200, 255, 122, ${blink * 0.5})`;
+    ctx.beginPath(); ctx.arc(fx, fy, 7, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
 function drawWindow(ctx, t) {
-  // Cold blue window, rain outside, a lit window across the street.
-  ctx.fillStyle = PALETTE.windowNight;
+  // Dusk window: teal sky, pink band, the lighthouse across the bay —
+  // the keeper the remedy is for, its beam sweeping.
+  const sky = ctx.createLinearGradient(0, 92, 0, 412);
+  sky.addColorStop(0, '#1d3a4a');
+  sky.addColorStop(0.55, '#4a5a6b');
+  sky.addColorStop(1, '#e08a6b');
+  ctx.fillStyle = sky;
   ctx.fillRect(64, 92, 216, 320);
-  ctx.fillStyle = '#f7c46a';
-  ctx.fillRect(120, 210, 34, 44);
-  ctx.fillRect(190, 280, 26, 34);
-  ctx.fillStyle = 'rgba(20, 40, 70, 0.55)';
-  ctx.fillRect(64, 92, 216, 320);
-  drawRain(ctx, 64, 92, 216, 320, t, 1947);
+  // The lighthouse, small and far, its beam sweeping with t.
+  ctx.fillStyle = '#e8e0c0';
+  ctx.fillRect(196, 300, 18, 78);
+  ctx.fillStyle = '#c65a3c';
+  ctx.fillRect(196, 322, 18, 10);
+  ctx.fillRect(196, 350, 18, 10);
+  const beam = 0.10 + 0.06 * Math.sin(t * 0.7);
+  ctx.fillStyle = `rgba(255, 243, 196, ${beam})`;
+  ctx.beginPath();
+  ctx.moveTo(196, 306); ctx.lineTo(64, 280); ctx.lineTo(64, 330); ctx.closePath();
+  ctx.fill();
+  // Sea.
+  ctx.fillStyle = '#16303e';
+  ctx.fillRect(64, 378, 216, 34);
   ctx.strokeStyle = '#0a0e16';
   ctx.lineWidth = 8;
   ctx.strokeRect(64, 92, 216, 320);
   ctx.beginPath(); ctx.moveTo(172, 92); ctx.lineTo(172, 412); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(64, 252); ctx.lineTo(280, 252); ctx.stroke();
-  plate(ctx, 172, 428, 'RAIN — 11:47 PM', '600 16px Georgia, serif', '#cfe0f2', 'rgba(10,14,22,0.85)');
+  // Plate sits INSIDE the window, over the sea — never under the counter.
+  plate(ctx, 172, 380, 'THE LIGHTHOUSE', '700 15px Georgia, serif', '#f2e8d0', 'rgba(20,16,10,0.85)');
 }
 
-function drawMorseChart(ctx) {
-  ctx.fillStyle = '#241c12';
-  rr(ctx, 896, 88, 288, 118, 6); ctx.fill();
-  ctx.strokeStyle = PALETTE.brassDim;
-  ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = '#e8d9ae';
-  ctx.font = '700 17px Georgia, serif';
-  ctx.fillText('MORSE CHART', 912, 114);
-  ctx.font = '16px Georgia, serif';
-  ctx.fillText('· · ·  —  —  —  · · ·', 912, 142);
-  ctx.fillText('S O S — someone is calling', 912, 168);
-  ctx.fillText('M A R A — the name on the tape', 912, 192);
+function drawShelves(ctx, t) {
+  // Three shelves of jars and bottles on the left wall.
+  ctx.fillStyle = PALETTE.shelf;
+  ctx.fillRect(96, 140, 240, 12);
+  ctx.fillRect(96, 260, 240, 12);
+  ctx.fillRect(96, 380, 240, 12);
+  const rnd = mulberry32(42);
+  const colours = ['#c8ff7a', '#ffd98a', '#e08a6b', '#9db98a', '#d9a441'];
+  for (let shelf = 0; shelf < 3; shelf++) {
+    const y = 140 - 52 + shelf * 120;
+    for (let i = 0; i < 4; i++) {
+      const x = 112 + i * 58 + rnd() * 8;
+      const c = colours[Math.floor(rnd() * colours.length)];
+      ctx.fillStyle = c;
+      ctx.globalAlpha = 0.75;
+      rr(ctx, x, y, 34, 52, 8);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#2a1e14';
+      ctx.fillRect(x + 4, y - 4, 26, 6);
+    }
+  }
 }
 
 function drawLamp(ctx, t) {
-  // The lamp pool: the brightest region of the frame. Radial amber glow,
-  // then the brass lamp itself, then its hard white core.
-  const glow = ctx.createRadialGradient(430, 400, 10, 430, 400, 280);
-  glow.addColorStop(0, 'rgba(255, 214, 130, 0.55)');
-  glow.addColorStop(0.5, 'rgba(255, 190, 90, 0.18)');
+  // The hanging lamp over the counter: warm amber pool, second-brightest region.
+  const glow = ctx.createRadialGradient(620, 400, 10, 620, 400, 260);
+  glow.addColorStop(0, 'rgba(255, 214, 130, 0.5)');
+  glow.addColorStop(0.5, 'rgba(255, 190, 90, 0.16)');
   glow.addColorStop(1, 'rgba(255, 190, 90, 0)');
   ctx.fillStyle = glow;
-  ctx.fillRect(120, 120, 640, 440);
-  // Lamp stand + shade.
-  ctx.fillStyle = '#3a2c1c';
-  ctx.fillRect(424, 392, 12, 34);
+  ctx.fillRect(360, 120, 520, 440);
+  ctx.strokeStyle = '#2a1e14';
+  ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(620, 124); ctx.lineTo(620, 200); ctx.stroke();
   ctx.fillStyle = PALETTE.brass;
   ctx.beginPath();
-  ctx.moveTo(398, 392); ctx.lineTo(462, 392); ctx.lineTo(448, 352); ctx.lineTo(412, 352);
+  ctx.moveTo(588, 236); ctx.lineTo(652, 236); ctx.lineTo(636, 200); ctx.lineTo(604, 200);
   ctx.closePath(); ctx.fill();
   ctx.fillStyle = PALETTE.lampCore;
-  ctx.beginPath(); ctx.arc(430, 396, 10 + Math.sin(t * 2) * 1.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(620, 240, 9 + Math.sin(t * 2) * 1.5, 0, Math.PI * 2); ctx.fill();
 }
 
-function drawDesk(ctx) {
-  ctx.fillStyle = PALETTE.desk;
+function drawCounter(ctx) {
+  ctx.fillStyle = PALETTE.counter;
   ctx.fillRect(240, 420, 820, 126);
-  ctx.fillStyle = PALETTE.deskEdge;
+  ctx.fillStyle = PALETTE.counterEdge;
   ctx.fillRect(240, 420, 820, 10);
   ctx.fillStyle = '#2e1f12';
   ctx.fillRect(240, 520, 820, 26);
-  // Desk front panels.
-  ctx.strokeStyle = '#5d3f24';
+  ctx.strokeStyle = '#7a5c22';
   ctx.lineWidth = 2;
   for (let x = 320; x < 1020; x += 140) {
     ctx.strokeRect(x, 448, 96, 58);
   }
 }
 
-function drawKeyMachine(ctx, t, step) {
-  // Telegraph key on a brass base, tape curling out of the machine.
-  ctx.fillStyle = '#1c1a16';
-  rr(ctx, 500, 396, 130, 52, 8); ctx.fill();
-  ctx.fillStyle = PALETTE.brass;
-  ctx.fillRect(512, 388, 106, 8);
-  ctx.fillStyle = '#c9a24a';
-  ctx.beginPath(); ctx.arc(565, 384, 12, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#7a5c22';
-  ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(565, 384); ctx.lineTo(565, 372); ctx.stroke();
-  // Tape: the message, curling toward Elias.
+function drawRecipeBook(ctx, t) {
   ctx.fillStyle = PALETTE.paper;
   ctx.save();
-  ctx.translate(640, 396);
-  ctx.rotate(0.12);
-  ctx.fillRect(0, -14, 120, 28);
+  ctx.translate(340, 445);
+  ctx.rotate(-0.08);
+  ctx.fillRect(-52, -26, 104, 52);
+  ctx.fillStyle = '#8a2f2f';
+  ctx.fillRect(-52, -26, 8, 52);
   ctx.fillStyle = PALETTE.ink;
-  ctx.font = '700 15px Georgia, serif';
-  ctx.fillText('· · · — — — · · ·', 8, 5);
+  ctx.font = '700 13px Georgia, serif';
+  ctx.fillText('REMEDY:', -40, -8);
+  ctx.font = '12px Georgia, serif';
+  ctx.fillText('3 flies · 1 petal', -40, 8);
+  ctx.fillText('1 coin · stir slow', -40, 22);
   ctx.restore();
-  if (step >= 2) {
-    // The decoded tape lies on the desk top, below Elias's body (his body
-    // ends at y 430), so it is never clipped by him.
-    ctx.fillStyle = PALETTE.paper;
-    ctx.save();
-    ctx.translate(648, 452);
-    ctx.rotate(-0.06);
-    ctx.fillRect(0, -12, 150, 26);
-    ctx.fillStyle = PALETTE.ink;
-    ctx.font = '700 13px Georgia, serif';
-    ctx.fillText('MARA — WARN HER', 8, 5);
-    ctx.restore();
+}
+
+function drawScale(ctx, t, weighed) {
+  // Brass scale: pillar, beam, two pans. When weighed, the beam is level
+  // and the pans hold fireflies (left) and the moonpetal (right).
+  ctx.fillStyle = '#3a2c1c';
+  ctx.fillRect(614, 400, 12, 52);
+  ctx.fillStyle = PALETTE.brass;
+  ctx.fillRect(590, 448, 60, 8);
+  const tilt = weighed ? 0 : 0.10;
+  ctx.save();
+  ctx.translate(620, 400);
+  ctx.rotate(tilt);
+  ctx.fillStyle = PALETTE.brass;
+  ctx.fillRect(-70, -4, 140, 6);
+  ctx.beginPath(); ctx.arc(-70, 0, 26, 0, Math.PI); ctx.fill();
+  ctx.beginPath(); ctx.arc(70, 0, 26, 0, Math.PI); ctx.fill();
+  ctx.restore();
+  if (weighed) {
+    ctx.fillStyle = PALETTE.fireflyCore;
+    ctx.beginPath(); ctx.arc(550, 402, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(562, 408, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(542, 408, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#e8d9f2';
+    ctx.beginPath(); ctx.ellipse(690, 404, 12, 7, 0.3, 0, Math.PI * 2); ctx.fill();
   }
 }
 
-function drawDrawer(ctx, open) {
-  ctx.fillStyle = '#33241280';
-  ctx.fillRect(252, 440, 96, 70);
-  ctx.fillStyle = open ? '#6b4a2f' : '#4a3220';
-  ctx.fillRect(256, 444, 88, 62);
+function drawTill(ctx, t, paid) {
+  ctx.fillStyle = '#4a3220';
+  rr(ctx, 836, 408, 88, 44, 6);
+  ctx.fill();
   ctx.strokeStyle = PALETTE.brassDim;
   ctx.lineWidth = 2;
-  ctx.strokeRect(256, 444, 88, 62);
+  ctx.stroke();
   ctx.fillStyle = PALETTE.brass;
-  ctx.beginPath(); ctx.arc(300, 475, 6, 0, Math.PI * 2); ctx.fill();
-  if (open) {
-    // Three stamps fanned in the open drawer.
-    const stamps = ['#d9a441', '#7d9b76', '#b0523c'];
-    stamps.forEach((c, i) => {
-      ctx.fillStyle = c;
-      ctx.fillRect(262 + i * 28, 452, 24, 30);
-      ctx.fillStyle = '#fff8';
-      ctx.fillRect(264 + i * 28, 454, 20, 4);
-    });
-    ctx.fillStyle = '#efe3c8';
-    ctx.font = '700 13px Georgia, serif';
-    ctx.fillText('1947 — RARE', 262, 500);
-  }
-}
-
-function drawCage(ctx, t, open) {
-  // Brass cage on a stand, the pigeon inside until it is freed.
-  ctx.fillStyle = '#2a2118';
-  ctx.fillRect(1036, 420, 28, 60);
-  ctx.fillStyle = '#241c12';
-  ctx.fillRect(1010, 476, 80, 10);
-  ctx.strokeStyle = PALETTE.brass;
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(1050, 372, 46, 0, Math.PI * 2); ctx.stroke();
-  // Vertical cage bars, clipped to the circle, plus one crossbar.
-  ctx.save();
-  ctx.beginPath(); ctx.arc(1050, 372, 44, 0, Math.PI * 2); ctx.clip();
-  for (let x = 1018; x <= 1082; x += 16) {
-    ctx.beginPath();
-    ctx.moveTo(x, 326);
-    ctx.lineTo(x, 418);
-    ctx.stroke();
-  }
-  ctx.beginPath(); ctx.moveTo(1004, 372); ctx.lineTo(1096, 372); ctx.stroke();
-  ctx.restore();
-  if (!open) {
-    // The pigeon: grey body, green neck, watching.
-    ctx.fillStyle = '#8a8f96';
-    ctx.beginPath(); ctx.ellipse(1050, 396, 16, 12, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#5f7d6a';
-    ctx.beginPath(); ctx.arc(1062, 384, 8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#14100c';
-    ctx.beginPath(); ctx.arc(1065, 382, 2, 0, Math.PI * 2); ctx.fill();
-  } else {
-    // Empty: the door hangs open, the bird is gone. No label needed — the
-    // empty cage and the loft shot tell it.
-    ctx.strokeStyle = PALETTE.brass;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(1050, 372, 46, -0.5, 0.9);
-    ctx.stroke();
+  ctx.beginPath(); ctx.arc(880, 430, 7, 0, Math.PI * 2); ctx.fill();
+  // Coin pouch beside the till.
+  ctx.fillStyle = paid ? '#6b4a2f' : '#a34d5e';
+  ctx.beginPath();
+  ctx.moveTo(920, 452); ctx.quadraticCurveTo(920, 420, 940, 418);
+  ctx.quadraticCurveTo(960, 420, 960, 452); ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#d9a441';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(924, 424); ctx.lineTo(956, 424); ctx.stroke();
+  if (!paid) {
+    ctx.fillStyle = PALETTE.brass;
+    ctx.beginPath(); ctx.arc(940, 408, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#8a6a2a';
+    ctx.font = '700 11px Georgia, serif';
+    ctx.fillText('1', 937, 412);
   }
 }
 
@@ -281,96 +327,171 @@ function drawHotspotRing(ctx, h, t, active) {
   ctx.fillStyle = 'rgba(255, 217, 138, 0.9)';
   ctx.beginPath(); ctx.arc(h.x, h.y, 4, 0, Math.PI * 2); ctx.fill();
   plate(ctx, h.x, h.y - h.r - 34, h.name, '700 16px Georgia, serif', '#1c1710', '#ffd98a');
-  plate(ctx, h.x, h.y + h.r + 10, h.verb, '16px Georgia, serif', '#f2e8d0', 'rgba(10,14,22,0.85)');
+  plate(ctx, h.x, h.y + h.r + 10, h.verb, '16px Georgia, serif', '#f2e8d0', 'rgba(20,16,10,0.85)');
   ctx.restore();
 }
 
-export function drawOffice(ctx, state, t) {
-  const { stepsDone, drawerOpen, cageOpen } = state;
+export function drawShop(ctx, state, t) {
+  const { stepsDone, weighed, paid, brewed, purring } = state;
   ctx.fillStyle = PALETTE.wall;
   ctx.fillRect(0, CONFIG.sceneTop, 1280, CONFIG.sceneBottom - CONFIG.sceneTop);
   ctx.fillStyle = PALETTE.wallDark;
   ctx.fillRect(0, 500, 1280, 60);
   ctx.fillStyle = PALETTE.floor;
   ctx.fillRect(0, 540, 1280, 20);
-  drawWindow(ctx, t);
-  drawMorseChart(ctx);
-  drawDesk(ctx);
-  drawLamp(ctx, t);
-  drawKeyMachine(ctx, t, stepsDone);
-  drawDrawer(ctx, drawerOpen);
-  drawCage(ctx, t, cageOpen);
-  // Elias behind the desk, left of the key, reaching for it.
-  drawElias(ctx, 760, 430, -1, t);
-  // Stairs arrow to the loft — navigation, never a glowing hotspot.
+  // Shop sign above the counter.
+  ctx.fillStyle = '#efe3c8';
+  ctx.font = '700 26px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('✦ TOKO KELONTONG AJAIB ✦', 880, 92);
+  ctx.font = '16px Georgia, serif';
   ctx.fillStyle = '#cfe0f2';
+  ctx.fillText('THE LITTLE MAGIC SHOP — REMEDIES · CURIOSITIES · FIREFLIES', 880, 116);
+  ctx.textAlign = 'left';
+  drawWindow(ctx, t);
+  drawShelves(ctx, t);
+  drawLamp(ctx, t);
+  // The hero jar, glowing on the left shelves — the frame's brightest region.
+  drawFireflyJar(ctx, 210, 210, 46, t, 7, true);
+  drawCounter(ctx);
+  drawRecipeBook(ctx, t);
+  drawScale(ctx, t, weighed);
+  drawTill(ctx, t, paid);
+  // Nia behind the counter, walking to serve; Kiko on the counter.
+  drawNia(ctx, state.niaX, 380, state.niaFacing, t);
+  drawKiko(ctx, 1040, 395, t, purring);
+  // The brewed remedy glows on the counter once brewed.
+  if (brewed) {
+    const glow = ctx.createRadialGradient(700, 400, 4, 700, 400, 60);
+    glow.addColorStop(0, 'rgba(255, 214, 130, 0.7)');
+    glow.addColorStop(1, 'rgba(255, 214, 130, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(640, 340, 120, 120);
+    ctx.fillStyle = '#e8a34d';
+    rr(ctx, 690, 380, 20, 34, 6);
+    ctx.fill();
+    ctx.fillStyle = '#fff3c4';
+    ctx.beginPath(); ctx.arc(700, 392, 5, 0, Math.PI * 2); ctx.fill();
+    // No plate here: the vial's glow speaks, and a plate would sit on the
+    // scale's hotspot ring.
+  }
+  // Doorway to the back room — navigation, never a glowing hotspot.
+  ctx.fillStyle = '#f2e8d0';
   ctx.font = '700 15px Georgia, serif';
-  ctx.fillText('▲  LOFT', 1176, 296);
-  ctx.strokeStyle = '#cfe0f2';
+  ctx.fillText('BACK ROOM ▶', 1150, 296);
+  ctx.strokeStyle = '#f2e8d0';
   ctx.lineWidth = 2;
   ctx.strokeRect(1172, 306, 56, 44);
-  ctx.fillStyle = '#cfe0f2';
+  ctx.fillStyle = '#f2e8d0';
   ctx.beginPath();
   ctx.moveTo(1186, 340); ctx.lineTo(1214, 340); ctx.lineTo(1200, 322);
   ctx.closePath(); ctx.fill();
   // Hotspot rings last, so nothing covers them.
   const active = state.currentHotspot;
   for (const h of state.hotspots) {
+    if (h.scene !== 'shop') continue;
     drawHotspotRing(ctx, h, t, h.id === active);
   }
 }
 
-export function drawLoft(ctx, state, t) {
-  ctx.fillStyle = '#0d1524';
-  ctx.fillRect(0, CONFIG.sceneTop, 1280, CONFIG.sceneBottom - CONFIG.sceneTop);
-  // City skyline under the rain.
-  ctx.fillStyle = '#131c2e';
-  const rnd = mulberry32(77);
-  let x = 0;
-  while (x < 1280) {
-    const w = 60 + rnd() * 90;
-    const h = 120 + rnd() * 160;
-    ctx.fillRect(x, 560 - h, w, h);
-    x += w + 8;
-  }
-  ctx.fillStyle = '#f7c46a';
-  const rnd2 = mulberry32(78);
-  for (let i = 0; i < 24; i++) {
-    ctx.fillRect(rnd2() * 1240 + 20, 300 + rnd2() * 200, 8, 10);
-  }
-  // Moon.
-  ctx.fillStyle = '#e8e0c0';
-  ctx.beginPath(); ctx.arc(1120, 130, 34, 0, Math.PI * 2); ctx.fill();
-  drawRain(ctx, 0, 56, 1280, 504, t, 1948);
-  // Roof floor + coop.
+export function drawBackRoom(ctx, state, t) {
+  const { stepsDone } = state;
   ctx.fillStyle = '#241a12';
+  ctx.fillRect(0, CONFIG.sceneTop, 1280, CONFIG.sceneBottom - CONFIG.sceneTop);
+  ctx.fillStyle = '#1d140d';
   ctx.fillRect(0, 500, 1280, 60);
+  // Hanging dried herbs.
+  ctx.strokeStyle = '#3a2c1c';
+  ctx.lineWidth = 3;
+  const rnd = mulberry32(99);
+  for (let i = 0; i < 6; i++) {
+    const x = 120 + i * 60;
+    ctx.beginPath(); ctx.moveTo(x, 56); ctx.lineTo(x, 110); ctx.stroke();
+    ctx.fillStyle = i % 2 ? '#7d9b76' : '#9db98a';
+    ctx.beginPath(); ctx.ellipse(x, 128, 12, 26, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // Shelves of jars, dimmer than the shop — the moonpetal is the bright spot.
+  ctx.fillStyle = PALETTE.shelf;
+  ctx.fillRect(420, 200, 440, 12);
+  ctx.fillRect(420, 340, 440, 12);
+  ctx.fillRect(420, 470, 440, 12);
+  const colours = ['#8a6a2a', '#5e3a5a', '#3f7d6b', '#a34d5e'];
+  for (let shelf = 0; shelf < 3; shelf++) {
+    const y = 200 - 52 + shelf * 140;
+    for (let i = 0; i < 6; i++) {
+      const x = 436 + i * 68 + rnd() * 6;
+      ctx.fillStyle = colours[Math.floor(rnd() * colours.length)];
+      ctx.globalAlpha = 0.8;
+      rr(ctx, x, y, 36, 52, 8);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+  // The remedy shelf: the moonpetal glows pale violet — or its empty spot.
+  const petalTaken = stepsDone >= 7;
+  if (!petalTaken) {
+    const glow = ctx.createRadialGradient(640, 290, 4, 640, 290, 90);
+    glow.addColorStop(0, 'rgba(232, 217, 242, 0.8)');
+    glow.addColorStop(0.5, 'rgba(200, 160, 220, 0.25)');
+    glow.addColorStop(1, 'rgba(200, 160, 220, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(550, 200, 180, 180);
+    ctx.fillStyle = '#e8d9f2';
+    ctx.beginPath(); ctx.ellipse(640, 290, 22, 12, 0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(640, 290, 12, 22, 0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff3c4';
+    ctx.beginPath(); ctx.arc(640, 290, 4, 0, Math.PI * 2); ctx.fill();
+  } else {
+    // The petal is gone: a faint empty glass outline marks the spot, and the
+    // shelf's own plate says so — no loose text for the ring to strike through.
+    ctx.strokeStyle = 'rgba(232, 217, 242, 0.5)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(640, 290, 22, 12, 0.4, 0, Math.PI * 2); ctx.stroke();
+  }
+  plate(ctx, 640, 388, petalTaken ? 'THE REMEDY SHELF — PETAL TAKEN' : 'THE REMEDY SHELF', '700 16px Georgia, serif', '#1c1710', '#ffd98a');
+  // Crates and a small high window.
   ctx.fillStyle = '#4a3220';
-  ctx.fillRect(120, 420, 180, 80);
-  ctx.fillStyle = '#6b4a2f';
-  ctx.fillRect(120, 420, 180, 10);
-  plate(ctx, 210, 396, 'PIGEON LOFT', '700 16px Georgia, serif', '#1c1710', '#ffd98a');
-  // The pigeon, perched — freed, watching the wire.
-  const px = 640, py = 300;
-  const bob = Math.sin(t * 1.8) * 2;
-  ctx.fillStyle = '#8a8f96';
-  ctx.beginPath(); ctx.ellipse(px, py + bob, 34, 24, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#5f7d6a';
-  ctx.beginPath(); ctx.arc(px + 26, py - 18 + bob, 15, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#d9a441';
-  ctx.beginPath(); ctx.moveTo(px + 38, py - 16 + bob); ctx.lineTo(px + 50, py - 12 + bob); ctx.lineTo(px + 38, py - 10 + bob); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#14100c';
-  ctx.beginPath(); ctx.arc(px + 30, py - 20 + bob, 3, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#5a5148';
-  ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(px - 20, py + 22); ctx.lineTo(px - 26, py + 40); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(px + 10, py + 22); ctx.lineTo(px + 16, py + 40); ctx.stroke();
-  ctx.fillStyle = '#6b4a2f';
-  ctx.fillRect(px - 60, py + 40, 120, 10);
-  plate(ctx, px, py - 62, 'THE PIGEON — WAITING', '700 16px Georgia, serif', '#1c1710', '#ffd98a');
-  // Elias, small, at the stair head.
-  drawElias(ctx, 1080, 500, -1, t);
-  ctx.fillStyle = '#cfe0f2';
+  ctx.fillRect(120, 440, 120, 60);
+  ctx.fillRect(260, 460, 100, 40);
+  ctx.strokeStyle = '#6b4a2f';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(120, 440, 120, 60);
+  ctx.strokeRect(260, 460, 100, 40);
+  const sky = ctx.createLinearGradient(0, 100, 0, 200);
+  sky.addColorStop(0, '#1d3a4a');
+  sky.addColorStop(1, '#e08a6b');
+  ctx.fillStyle = sky;
+  ctx.fillRect(1020, 100, 160, 100);
+  ctx.strokeStyle = '#0a0e16';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(1020, 100, 160, 100);
+  plate(ctx, 1100, 216, 'DUSK, THROUGH THE HIGH WINDOW', '600 14px Georgia, serif', '#f2e8d0', 'rgba(20,16,10,0.85)');
+  ctx.fillStyle = '#f2e8d0';
+  ctx.font = '700 18px Georgia, serif';
+  ctx.fillText('THE BACK ROOM — DRIED HERBS & OLD RAIN', 420, 92);
+  // Kiko followed the smell of moonlight — a small tail by the crates.
+  ctx.strokeStyle = PALETTE.catOrange;
+  ctx.lineWidth = 9;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(392, 480);
+  ctx.quadraticCurveTo(420, 490 + Math.sin(t * 2.2) * 5, 408, 462);
+  ctx.stroke();
+  // Doorway back — navigation, never a glowing hotspot.
+  ctx.fillStyle = '#f2e8d0';
   ctx.font = '700 15px Georgia, serif';
-  ctx.fillText('▼  OFFICE', 1064, 540);
+  ctx.fillText('◀ SHOP', 76, 296);
+  ctx.strokeStyle = '#f2e8d0';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(72, 306, 56, 44);
+  ctx.fillStyle = '#f2e8d0';
+  ctx.beginPath();
+  ctx.moveTo(86, 340); ctx.lineTo(114, 340); ctx.lineTo(100, 322);
+  ctx.closePath(); ctx.fill();
+  // Hotspot rings last.
+  const active = state.currentHotspot;
+  for (const h of state.hotspots) {
+    if (h.scene !== 'back') continue;
+    drawHotspotRing(ctx, h, t, h.id === active);
+  }
 }

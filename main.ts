@@ -1,4 +1,4 @@
-// The Last Telegram Office, 1947 — entrypoint (Node 22, standard library only).
+// Toko Kelontong Ajaib — The Little Magic Shop — entrypoint (Node 22, standard library only).
 // Copies game/ and screenshots/ from beside this file into the output directory
 // and writes /output/dossier.json with the kit's buildDossier. Outside the
 // grader, MAKEFUN_OUTPUT_DIR stands in for /output:

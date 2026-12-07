@@ -1,72 +1,75 @@
-// The Last Telegram Office, 1947 — screenshot states.
-// One job: the four deterministic ?shot= states. Every shot shows the same
-// run — one save, telegram + brass stamp in the inventory, telegrams 1 and 2
-// delivered — at four different moments of that run.
+// Toko Kelontong Ajaib — The Little Magic Shop — screenshot states.
+// One job: the four deterministic ?shot= states. EVERY shot shows the SAME
+// frozen save — steps 1–13 done, the remedy brewed, all three objects in the
+// inventory, Nia's motto on the dialogue line, the coin paid in full and
+// remembered. Same step number (14/14), same inventory, same dialogue state
+// in every frame: v2's save drifted across its shots, this one does not.
 import { game } from './main.js';
-import { DIALOGUE, OPENING_LINE } from './dialogue.js';
+import { OPENING_LINE } from './dialogue.js';
 import { recordChoice } from './memory.js';
 
 function baseState() {
-  game.scene = 'office';
+  game.scene = 'shop';
   game.steps.forEach((s) => { s.done = false; });
   game.memory.choices = [];
-  game.memory.delivered = 0;
-  game.memory.burned = 0;
   game.memory.lastQuote = '';
-  game.inventory = ['telegram', 'stamp'];
-  game.drawerOpen = false;
-  game.cageOpen = false;
-  game.stampChoiceOpen = false;
+  game.inventory = ['coin', 'jar', 'remedy'];
+  game.weighed = true;
+  game.weighLabel = '';
+  game.weighOpen = false;
+  game.payOpen = false;
   game.choiceOpen = 0;
   game.ledgerOpen = false;
   game.ending = null;
   game.ended = false;
-  game.eliasX = 760;
-  game.eliasTarget = 760;
+  game.paid = true;
+  game.brewed = true;
+  game.purring = true;
+  game.niaX = 480;
+  game.niaTarget = 480;
+  game.niaFacing = 1;
   game.walking = false;
   game.pendingAction = null;
   game.hover = null;
   game.fixedT = 2.0;
+  // The frozen save: 13 of 14 steps done, the final choice waiting.
+  game.steps.forEach((s) => { if (s.n <= 13) s.done = true; });
+  // Nia remembers the coin was paid in full — the kind choice.
+  recordChoice(game.memory, 9, 'full');
+  // The dialogue line in every shot: Nia's motto, which she repeats whenever
+  // you talk to her — a line this save really speaks.
+  game.dialogue = OPENING_LINE;
+  game.speaker = 'NIA';
 }
 
 export const SHOT_STATES = {
-  // Cover: the office at its richest. The opening line is the telegram's own
-  // text — the inventory telegram carries it — so the cover is truthful to
-  // the save it shows.
+  // Cover: the shop at its richest. Nia + Kiko, all five shop hotspots
+  // glowing and labelled, the firefly jars brightest, all three objects in
+  // the inventory, Nia's motto in the dialogue box.
   cover() {
     baseState();
-    game.steps.forEach((s) => { if (s.n <= 5) s.done = true; });
-    game.dialogue = OPENING_LINE;
-    game.speaker = 'THE SENDER';
-    game.hover = null;
+    // No hover label on the cover: the rings + name/verb plates already label
+    // every hotspot, and a stray label at the mouse origin reads as a defect.
   },
-  // Mid-solve: telegram 2 arrives, and the sender quotes telegram 1 back.
+  // Play/contrast: the back room at the same save — the remedy shelf where
+  // the moonpetal was taken, Kiko's tail by the crates, same step, same
+  // inventory, same dialogue line.
   play() {
     baseState();
-    game.steps.forEach((s) => { if (s.n <= 6) s.done = true; });
-    recordChoice(game.memory, 1, 'deliver');
-    game.dialogue = DIALOGUE[13];
-    game.speaker = 'THE SENDER';
+    game.scene = 'back';
   },
   // Proof: the ledger — big numerals, the puzzle list, save slots, memory.
+  // Same save underneath: 13/14 done, three objects, Nia remembers full price.
   proof() {
     baseState();
-    game.steps.forEach((s) => { if (s.n <= 6) s.done = true; });
-    recordChoice(game.memory, 1, 'deliver');
-    game.dialogue = DIALOGUE[13];
-    game.speaker = 'THE SENDER';
     game.ledgerOpen = true;
   },
-  // Choice: telegram 3, deliver or burn, the pigeon freed and waiting.
+  // Choice: give it, keep it, or sell it — the final choice at the same save.
+  // The dialogue line stays Nia's motto, exactly as in the other three shots:
+  // the overlay itself carries the choice moment.
   choice() {
     baseState();
-    game.steps.forEach((s) => { if (s.n <= 9) s.done = true; });
-    recordChoice(game.memory, 1, 'deliver');
-    recordChoice(game.memory, 2, 'deliver');
-    game.cageOpen = true;
-    game.dialogue = DIALOGUE[23];
-    game.speaker = 'THE SENDER';
-    game.choiceOpen = 3;
+    game.choiceOpen = 14;
   },
 };
 

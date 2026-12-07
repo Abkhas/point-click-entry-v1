@@ -1,18 +1,24 @@
-// The Last Telegram Office, 1947 — puzzle steps.
-// One job: the ten-step story chain and what each step does. No step combines
-// everything with everything: each step is one clear action on one hotspot,
-// and each telegram is a real choice the sender remembers.
+// Toko Kelontong Ajaib — The Little Magic Shop — puzzle steps.
+// One job: the fourteen-step story chain and what each step does. No step
+// combines everything with everything: each step is one clear action, and the
+// chain is DISTINCT steps (read → take → weigh → coax → ask → travel → take
+// → travel → pay → weigh → brew → listen → pet → choose), never one mechanic
+// repeated three times the way v2 repeated deliver/burn.
 export const PUZZLE_STEPS = [
-  { n: 1, name: 'Read telegram 1', hotspot: 'key', done: false },
-  { n: 2, name: 'Decode the Morse', hotspot: 'key', done: false },
-  { n: 3, name: 'Open the stamp drawer', hotspot: 'drawer', done: false },
-  { n: 4, name: 'Take the rare stamp', hotspot: 'drawer', done: false },
-  { n: 5, name: 'Stamp the reply', hotspot: 'key', done: false },
-  { n: 6, name: 'Telegram 1: deliver or burn', hotspot: 'choice', done: false },
-  { n: 7, name: 'Read telegram 2 — the sender remembers', hotspot: 'key', done: false },
-  { n: 8, name: 'Telegram 2: deliver or burn', hotspot: 'choice', done: false },
-  { n: 9, name: 'Open the pigeon cage', hotspot: 'cage', done: false },
-  { n: 10, name: 'Telegram 3: deliver or burn', hotspot: 'choice', done: false },
+  { n: 1, name: 'Read the recipe', hotspot: 'recipe', done: false },
+  { n: 2, name: 'Take the firefly jar', hotspot: 'jar', done: false },
+  { n: 3, name: 'Weigh 3 fireflies', hotspot: 'scale', done: false },
+  { n: 4, name: 'Coax Kiko — he stole a firefly', hotspot: 'kiko', done: false },
+  { n: 5, name: 'Ask Nia about the moonpetal', hotspot: 'nia', done: false },
+  { n: 6, name: 'Go to the back room', hotspot: 'door', done: false },
+  { n: 7, name: 'Take the moonpetal', hotspot: 'shelf', done: false },
+  { n: 8, name: 'Return to the shop', hotspot: 'door', done: false },
+  { n: 9, name: 'Pay the copper coin — full or haggle', hotspot: 'till', done: false },
+  { n: 10, name: 'Weigh the moonpetal', hotspot: 'scale', done: false },
+  { n: 11, name: 'Brew the remedy', hotspot: 'jar', done: false },
+  { n: 12, name: 'Nia inspects — she remembers', hotspot: 'nia', done: false },
+  { n: 13, name: 'Kiko approves the remedy', hotspot: 'kiko', done: false },
+  { n: 14, name: 'Give it, keep it, or sell it', hotspot: 'choice', done: false },
 ];
 
 export function currentStep(steps) {
@@ -29,15 +35,14 @@ export function stepWants(step) {
   return step ? step.hotspot : null;
 }
 
-// The ending from the three choices: all delivered, all burned, or split.
+// The ending from the final choice: give, keep, or sell the remedy.
 export function endingFor(memory) {
-  if (memory.delivered === 3) return 'all';
-  if (memory.burned === 3) return 'none';
-  return 'split';
+  const final = memory.choices.find((c) => c.step === 14);
+  return final ? final.choice : 'give';
 }
 
 export const ENDING_TITLES = {
-  all: 'EVERY WORD DELIVERED',
-  none: 'ASHES AT MIDNIGHT',
-  split: 'THE SPLIT DIFFERENCE',
+  give: 'THE LIGHT RETURNS',
+  keep: 'A REMEDY FOR A RAINY DAY',
+  sell: 'SOLD TO THE HIGHEST BIDDER',
 };

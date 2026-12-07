@@ -1,19 +1,20 @@
-// The Last Telegram Office, 1947 — game core.
+// Toko Kelontong Ajaib — The Little Magic Shop — game core.
 // One job: state, the loop, input, and the HUD (dialogue box, inventory
-// strip, choice overlay, ledger). The scenes do the painting; this file
-// decides what happens when the player acts.
+// strip, choice overlays, ledger). The scenes do the painting; this file
+// decides what happens when the player acts. Nia walks the counter to serve
+// whatever you touch — walking and using answer at once, never waiting.
 import { CONFIG, PALETTE } from './config.js';
-import { DIALOGUE, OPENING_LINE, ENDING_LINES } from './dialogue.js';
-import { HOTSPOTS, hotspotAt, LOFT_PIGEON, STAIRS_ARROW } from './hotspots.js';
+import { DIALOGUE, OPENING_LINE, ENDING_LINES, memoryLineFor } from './dialogue.js';
+import { HOTSPOTS, hotspotAt, DOORWAY, DOORWAY_BACK } from './hotspots.js';
 import {
-  SENDER_MEMORY, recordChoice, memorySummary, pigeonLine,
+  NIA_MEMORY, recordChoice, memorySummary,
 } from './memory.js';
 import {
   PUZZLE_STEPS, currentStep, stepsDone, endingFor,
 } from './puzzles.js';
-import { drawOffice, drawLoft } from './scenes.js';
+import { drawShop, drawBackRoom } from './scenes.js';
 import {
-  wrapText, drawChoiceOverlay, drawStampOverlay, drawLedger, drawEnding,
+  wrapText, drawPayOverlay, drawWeighOverlay, drawChoiceOverlay, drawLedger, drawEnding,
 } from './overlays.js';
 
 const canvas = document.getElementById('game');
@@ -21,21 +22,26 @@ const ctx = canvas.getContext('2d');
 const statusEl = document.getElementById('status');
 
 export const game = {
-  scene: 'office',
+  scene: 'shop',
   steps: PUZZLE_STEPS.map((s) => ({ ...s })),
   dialogue: OPENING_LINE,
-  speaker: 'THE SENDER',
-  memory: JSON.parse(JSON.stringify(SENDER_MEMORY)),
-  inventory: ['telegram'],
-  drawerOpen: false,
-  cageOpen: false,
-  stampChoiceOpen: false,
-  choiceOpen: 0, // 0 = none, else telegram number awaiting deliver/burn
+  speaker: 'NIA',
+  memory: JSON.parse(JSON.stringify(NIA_MEMORY)),
+  inventory: ['coin'],
+  weighed: false,
+  weighLabel: '',
+  weighOpen: false,
+  payOpen: false,
+  choiceOpen: 0, // 0 = none, else the final choice awaiting give/keep/sell
   ledgerOpen: false,
   ending: null,
   ended: false,
-  eliasX: 760,
-  eliasTarget: 760,
+  paid: false,
+  brewed: false,
+  purring: false,
+  niaX: 480,
+  niaTarget: 480,
+  niaFacing: 1,
   walking: false,
   pendingAction: null,
   hover: null,
@@ -43,7 +49,7 @@ export const game = {
   t: 0,
   fixedT: null, // set by shots: deterministic renders
   saveSlots: [
-    { name: 'SLOT 1 — MIDNIGHT', progress: 'STEP 6 / 10 · 1 DELIVERED' },
+    { name: 'SLOT 1 — DUSK', progress: 'STEP 14 / 14 · REMEDY BREWED' },
     { name: 'SLOT 2', progress: 'EMPTY SLOT' },
     { name: 'SLOT 3', progress: 'EMPTY SLOT' },
   ],
@@ -52,14 +58,18 @@ export const game = {
 export function stateForShots() {
   return {
     stepsDone: stepsDone(game.steps),
-    drawerOpen: game.drawerOpen,
-    cageOpen: game.cageOpen,
+    weighed: game.weighed,
+    paid: game.paid,
+    brewed: game.brewed,
+    purring: game.purring,
+    niaX: game.niaX,
+    niaFacing: game.niaFacing,
     hotspots: HOTSPOTS,
     currentHotspot: game.hover,
   };
 }
 
-function say(line, speaker = 'THE SENDER') {
+function say(line, speaker = 'NIA') {
   game.dialogue = line;
   game.speaker = speaker;
   statusEl.textContent = `${speaker}: ${line}`;
@@ -70,15 +80,22 @@ function completeStep() {
   if (step) step.done = true;
 }
 
+function payChoice() {
+  const c = game.memory.choices.find((x) => x.step === 9);
+  return c ? c.choice : null;
+}
+
 function nudge(hotspotId) {
   const step = currentStep(game.steps);
   if (!step) return;
   if (step.hotspot === 'choice') {
-    say('Choose first — deliver it, or burn it. The wire is waiting.', 'ELIAS');
+    say('Choose first — give it, keep it, or sell it. The fireflies are watching.', 'NIA');
     return;
   }
   const want = HOTSPOTS.find((h) => h.id === step.hotspot);
-  say(`Not yet. ${want ? want.name + ' first — ' + want.verb.toLowerCase() + '.' : ''}`, 'ELIAS');
+  if (step.hotspot === 'nia') { say('Talk to Nia first — she is waiting by the scale.', 'KIKO'); return; }
+  if (step.hotspot === 'door') { say('Through the doorway, dear — the back room is waiting.', 'NIA'); return; }
+  say(`Not yet. ${want ? want.name + ' first — ' + want.verb.toLowerCase() + '.' : ''}`, 'NIA');
 }
 
 function doHotspot(h) {
@@ -87,37 +104,44 @@ function doHotspot(h) {
   if (step.hotspot !== h.id) { nudge(h.id); return; }
   switch (step.n) {
     case 1:
-      say(DIALOGUE[0]);
+      say(DIALOGUE[3]);
       completeStep();
       break;
     case 2:
+      if (!game.inventory.includes('jar')) game.inventory.push('jar');
       say(DIALOGUE[4]);
       completeStep();
       break;
     case 3:
-      game.drawerOpen = true;
-      say(DIALOGUE[6], 'ELIAS');
+      game.weighed = true;
+      game.weighLabel = 'Three fireflies on the left pan — the beam sits level.';
+      game.weighOpen = true;
+      say(DIALOGUE[6]);
       completeStep();
       break;
     case 4:
-      game.stampChoiceOpen = true;
-      say('Three stamps. Only one of them is real — pick it.', 'ELIAS');
-      break;
-    case 5:
-      say(DIALOGUE[8], 'ELIAS');
+      say(DIALOGUE[8], 'KIKO');
       completeStep();
       break;
     case 7:
-      say(
-        game.memory.choices[0] && game.memory.choices[0].choice === 'burn'
-          ? DIALOGUE[14]
-          : DIALOGUE[13],
-      );
+      say(DIALOGUE[11]);
       completeStep();
       break;
-    case 9:
-      game.cageOpen = true;
-      say(DIALOGUE[18], 'ELIAS');
+    case 10:
+      game.weighLabel = 'One moonpetal on the right pan — the beam sits level again.';
+      game.weighOpen = true;
+      say(DIALOGUE[17]);
+      completeStep();
+      break;
+    case 11:
+      game.brewed = true;
+      if (!game.inventory.includes('remedy')) game.inventory.push('remedy');
+      say(DIALOGUE[19]);
+      completeStep();
+      break;
+    case 13:
+      game.purring = true;
+      say(DIALOGUE[23], 'KIKO');
       completeStep();
       break;
     default:
@@ -125,89 +149,133 @@ function doHotspot(h) {
   }
 }
 
-function openChoice(telegram) {
-  game.choiceOpen = telegram;
-  say(
-    telegram === 1 ? DIALOGUE[9] : telegram === 2 ? DIALOGUE[17] : DIALOGUE[23],
-  );
-}
-
-export function choose(choice) {
-  const telegram = game.choiceOpen;
-  if (!telegram) return;
-  recordChoice(game.memory, telegram, choice);
-  game.choiceOpen = 0;
+function doNia() {
   const step = currentStep(game.steps);
-  if (step && step.hotspot === 'choice') completeStep();
-  if (telegram === 3) {
-    game.ending = endingFor(game.memory);
-    game.ended = true;
-    say(ENDING_LINES[game.ending], 'THE SENDER');
-  } else if (choice === 'deliver') {
-    say(DIALOGUE[11], 'THE SENDER');
-  } else {
-    say('The paper curls in the lamp flame. Somewhere, a hand stops writing.', 'ELIAS');
+  if (!step) return;
+  if (step.hotspot !== 'nia') {
+    // Nia repeats her motto whenever you talk to her off-script — the line
+    // the cover shows is one she really says at this save.
+    say(DIALOGUE[0]);
+    return;
+  }
+  if (step.n === 5) {
+    say(DIALOGUE[9]);
+    completeStep();
+  } else if (step.n === 12) {
+    say(memoryLineFor(payChoice()));
+    completeStep();
   }
 }
 
-function takeStamp() {
-  if (!game.inventory.includes('stamp')) game.inventory.push('stamp');
-  game.stampChoiceOpen = false;
-  game.drawerOpen = false;
-  say(DIALOGUE[7], 'ELIAS');
-  completeStep();
+function goThroughDoor() {
+  const step = currentStep(game.steps);
+  if (game.scene === 'shop') {
+    game.scene = 'back';
+    if (step && step.n === 6) {
+      say(DIALOGUE[10]);
+      completeStep();
+    } else {
+      say(DIALOGUE[10]);
+    }
+    return;
+  }
+  game.scene = 'shop';
+  if (step && step.n === 8) {
+    say(DIALOGUE[12]);
+    completeStep();
+  } else {
+    say('Back at the counter. The scale is waiting.', 'NIA');
+  }
+}
+
+function openChoice() {
+  say(DIALOGUE[25]);
+}
+
+export function choosePay(choice) {
+  if (!game.payOpen) return;
+  recordChoice(game.memory, 9, choice);
+  game.paid = true;
+  game.payOpen = false;
+  say(choice === 'haggle' ? DIALOGUE[14] : DIALOGUE[15]);
+  const step = currentStep(game.steps);
+  if (step && step.hotspot === 'till') completeStep();
+}
+
+export function choose(choice) {
+  if (!game.choiceOpen) return;
+  recordChoice(game.memory, 14, choice);
+  game.choiceOpen = 0;
+  const step = currentStep(game.steps);
+  if (step && step.hotspot === 'choice') completeStep();
+  game.ending = endingFor(game.memory);
+  game.ended = true;
+  say(ENDING_LINES[game.ending], 'NIA');
 }
 
 function clickAt(px, py) {
   // Overlays eat clicks first.
-  if (game.stampChoiceOpen) {
-    // Rare stamp is the brass one, centre of the three.
-    if (px >= 560 && px <= 720 && py >= 300 && py <= 420) { takeStamp(); return; }
-    if (px >= 400 && px <= 880 && py >= 260 && py <= 460) return; // clicked a wrong stamp
-    game.stampChoiceOpen = false;
+  if (game.weighOpen) { game.weighOpen = false; return; }
+  if (game.payOpen) {
+    if (py >= 300 && py <= 380) {
+      if (px >= 380 && px <= 600) { choosePay('full'); return; }
+      if (px >= 680 && px <= 900) { choosePay('haggle'); return; }
+    }
     return;
   }
   if (game.choiceOpen) {
     if (py >= 300 && py <= 380) {
-      if (px >= 380 && px <= 600) { choose('deliver'); return; }
-      if (px >= 680 && px <= 900) { choose('burn'); return; }
+      if (px >= 220 && px <= 440) { choose('give'); return; }
+      if (px >= 530 && px <= 750) { choose('keep'); return; }
+      if (px >= 840 && px <= 1060) { choose('sell'); return; }
     }
     return;
   }
   if (game.ledgerOpen) { game.ledgerOpen = false; return; }
-  // The stairs arrow is navigation, never a choice — check it first.
-  if (game.scene === 'office'
-    && px >= STAIRS_ARROW.x - 10 && px <= STAIRS_ARROW.x + STAIRS_ARROW.w + 10
+  // Doorway navigation — check it before hotspots.
+  if (game.scene === 'shop'
+    && px >= DOORWAY.x - 10 && px <= DOORWAY.x + DOORWAY.w + 10
     && py >= 290 && py <= 360) {
-    game.scene = 'loft';
-    say(DIALOGUE[19], 'ELIAS');
+    goThroughDoor();
     return;
   }
-  // A choice step opens its overlay when the desk area is used.
+  if (game.scene === 'back'
+    && px >= DOORWAY_BACK.x - 10 && px <= DOORWAY_BACK.x + DOORWAY_BACK.w + 10
+    && py >= 290 && py <= 360) {
+    goThroughDoor();
+    return;
+  }
+  // The final choice opens its overlay when the counter area is used.
   const step = currentStep(game.steps);
   if (step && step.hotspot === 'choice' && !game.choiceOpen) {
-    if (game.scene === 'office' && py > CONFIG.sceneTop && py < CONFIG.sceneBottom) {
-      openChoice(step.n === 6 ? 1 : step.n === 8 ? 2 : 3);
+    if (game.scene === 'shop' && py > CONFIG.sceneTop && py < CONFIG.sceneBottom) {
+      game.choiceOpen = 14;
+      openChoice();
       return;
     }
   }
-  if (game.scene === 'loft') {
-    const dx = px - LOFT_PIGEON.x, dy = py - LOFT_PIGEON.y;
-    if (dx * dx + dy * dy <= LOFT_PIGEON.r * LOFT_PIGEON.r) {
-      say(pigeonLine(game.memory), 'THE PIGEON');
+  // The pay choice opens its overlay at the till.
+  if (step && step.n === 9 && game.scene === 'shop') {
+    const h = HOTSPOTS.find((x) => x.id === 'till');
+    const dx = px - h.x, dy = py - h.y;
+    if (dx * dx + dy * dy <= h.r * h.r) {
+      game.payOpen = true;
+      say(DIALOGUE[13]);
       return;
     }
-    if (px >= 1040 && px <= 1140 && py >= 500 && py <= 560) {
-      game.scene = 'office';
-      say('Back at the desk. The tape is waiting.', 'ELIAS');
-      return;
-    }
+  }
+  // Nia herself, in the shop — her click region follows where she has walked to.
+  if (game.scene === 'shop'
+    && px >= game.niaX - 60 && px <= game.niaX + 60
+    && py >= 250 && py <= 395) {
+    doNia();
     return;
   }
-  const h = hotspotAt(px, py);
+  const h = hotspotAt(px, py, game.scene);
   if (h) {
-    // Elias walks to the hotspot, then uses it — at once, no waiting.
-    game.eliasTarget = h.x + 130;
+    // Nia walks the counter to the hotspot, then uses it — at once, no waiting.
+    game.niaTarget = Math.max(330, Math.min(1010, h.x));
+    game.niaFacing = game.niaTarget >= game.niaX ? 1 : -1;
     game.walking = true;
     game.pendingAction = () => doHotspot(h);
     return;
@@ -216,32 +284,32 @@ function clickAt(px, py) {
 
 function stepLogic(dt) {
   if (game.walking) {
-    const dx = game.eliasTarget - game.eliasX;
+    const dx = game.niaTarget - game.niaX;
     const step = 420 * dt;
     if (Math.abs(dx) <= step) {
-      game.eliasX = game.eliasTarget;
+      game.niaX = game.niaTarget;
       game.walking = false;
       const action = game.pendingAction;
       game.pendingAction = null;
       if (action) action();
     } else {
-      game.eliasX += Math.sign(dx) * step;
+      game.niaX += Math.sign(dx) * step;
     }
   }
 }
 
 function drawTopBar() {
-  ctx.fillStyle = '#0c0f16';
+  ctx.fillStyle = '#241a12';
   ctx.fillRect(0, 0, 1280, 56);
   ctx.fillStyle = PALETTE.brass;
   ctx.font = '700 22px Georgia, serif';
-  ctx.fillText('THE LAST TELEGRAM OFFICE — 1947', 24, 36);
+  ctx.fillText('TOKO KELONTONG AJAIB — THE LITTLE MAGIC SHOP', 24, 36);
   const step = currentStep(game.steps);
-  ctx.fillStyle = '#cfe0f2';
+  ctx.fillStyle = '#f2e8d0';
   ctx.font = '17px Georgia, serif';
   ctx.textAlign = 'right';
   ctx.fillText(
-    `${game.ended ? 'FINISHED' : `STEP ${stepsDone(game.steps) + 1} / 10`}   ·   ${CONFIG.clockStart}   ·   LEDGER [L]`,
+    `${game.ended ? 'FINISHED' : `STEP ${stepsDone(game.steps) + 1} / 14`}   ·   ${CONFIG.clockStart}   ·   LEDGER [M]`,
     1256, 36,
   );
   ctx.textAlign = 'left';
@@ -264,46 +332,43 @@ function drawDialogueBox() {
 }
 
 function drawInventoryStrip() {
-  ctx.fillStyle = '#10141d';
+  ctx.fillStyle = '#1d140d';
   ctx.fillRect(0, CONFIG.inventoryTop, 1280, CONFIG.inventoryBottom - CONFIG.inventoryTop);
   ctx.fillStyle = PALETTE.brassDim;
   ctx.fillRect(0, CONFIG.inventoryTop, 1280, 2);
-  ctx.fillStyle = '#cfe0f2';
+  ctx.fillStyle = '#f2e8d0';
   ctx.font = '700 16px Georgia, serif';
   ctx.fillText('INVENTORY', 24, CONFIG.inventoryTop + 40);
   const items = [
-    { id: 'telegram', label: 'TELEGRAM', has: game.inventory.includes('telegram') },
-    { id: 'stamp', label: 'BRASS STAMP', has: game.inventory.includes('stamp') },
+    { id: 'jar', label: 'FIREFLY JAR', has: game.inventory.includes('jar') },
+    { id: 'coin', label: 'COPPER COIN', has: game.inventory.includes('coin') },
+    { id: 'remedy', label: 'BREWED REMEDY', has: game.inventory.includes('remedy') },
   ];
   items.forEach((item, i) => {
     const x = 170 + i * 210;
-    ctx.fillStyle = item.has ? '#2a2118' : '#161a24';
-    ctx.fillRect(x, CONFIG.inventoryTop + 12, 190, 44);
+    ctx.fillStyle = item.has ? '#3a2a1c' : '#161a24';
+    ctx.fillRect(x, CONFIG.inventoryTop + 12, 200, 44);
     ctx.strokeStyle = item.has ? PALETTE.brass : '#3a4152';
     ctx.lineWidth = 2;
-    ctx.strokeRect(x, CONFIG.inventoryTop + 12, 190, 44);
-    ctx.fillStyle = item.has ? '#efe3c8' : '#5a6274';
-    ctx.font = '700 17px Georgia, serif';
-    ctx.fillText(item.has ? `✉  ${item.label}` : `·  ${item.label} — NOT YET`, x + 12, CONFIG.inventoryTop + 40);
+    ctx.strokeRect(x, CONFIG.inventoryTop + 12, 200, 44);
+    ctx.fillStyle = item.has ? '#f2e8d0' : '#5a6274';
+    ctx.font = '700 15px Georgia, serif';
+    ctx.fillText(item.has ? `✦  ${item.label}` : `·  ${item.label} — NOT YET`, x + 12, CONFIG.inventoryTop + 40);
   });
-  ctx.fillStyle = '#cfe0f2';
+  ctx.fillStyle = '#f2e8d0';
   ctx.font = '16px Georgia, serif';
   ctx.textAlign = 'right';
   ctx.fillText(memorySummary(game.memory), 1256, CONFIG.inventoryTop + 40);
   ctx.textAlign = 'left';
 }
 
-
-
-
-
 function drawHoverLabel() {
-  if (!game.hover || game.scene !== 'office') return;
+  if (!game.hover || game.scene !== 'shop' && game.scene !== 'back') return;
   const h = HOTSPOTS.find((x) => x.id === game.hover);
   if (!h) return;
   const x = Math.min(Math.max(game.mouse.x + 14, 8), 1000);
   const y = Math.min(Math.max(game.mouse.y - 12, 64), 520);
-  ctx.fillStyle = 'rgba(10,14,22,0.92)';
+  ctx.fillStyle = 'rgba(20,16,10,0.92)';
   ctx.font = '700 16px Georgia, serif';
   const w = ctx.measureText(`${h.name} — ${h.verb}`).width + 20;
   ctx.fillRect(x, y, w, 26);
@@ -313,12 +378,13 @@ function drawHoverLabel() {
 
 function draw() {
   const t = game.fixedT !== null ? game.fixedT : game.t;
-  if (game.scene === 'office') drawOffice(ctx, stateForShots(), t);
-  else drawLoft(ctx, stateForShots(), t);
+  if (game.scene === 'shop') drawShop(ctx, stateForShots(), t);
+  else drawBackRoom(ctx, stateForShots(), t);
   drawTopBar();
   drawDialogueBox();
   drawInventoryStrip();
-  if (game.stampChoiceOpen) drawStampOverlay(ctx);
+  if (game.weighOpen) drawWeighOverlay(ctx, game);
+  if (game.payOpen) drawPayOverlay(ctx);
   if (game.choiceOpen) drawChoiceOverlay(ctx, game);
   if (game.ledgerOpen) drawLedger(ctx, game);
   if (game.ended) drawEnding(ctx, game);
@@ -351,30 +417,35 @@ canvas.addEventListener('click', (e) => {
 canvas.addEventListener('mousemove', (e) => {
   const p = toCanvasCoords(e);
   game.mouse = p;
-  const h = game.scene === 'office' ? hotspotAt(p.x, p.y) : null;
+  const h = game.scene === 'shop' || game.scene === 'back' ? hotspotAt(p.x, p.y, game.scene) : null;
   game.hover = h ? h.id : null;
   canvas.style.cursor = h ? 'pointer' : 'default';
 });
 
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'l' || e.key === 'L') { game.ledgerOpen = !game.ledgerOpen; return; }
+  if (e.key === 'm' || e.key === 'M') { game.ledgerOpen = !game.ledgerOpen; return; }
   if (e.key === 'Escape') {
-    game.stampChoiceOpen = false;
+    game.weighOpen = false;
+    game.payOpen = false;
     game.ledgerOpen = false;
     return;
   }
-  const map = { 1: 'key', 2: 'drawer', 3: 'cage' };
+  const map = { 1: 'jar', 2: 'recipe', 3: 'scale', 4: 'till', 5: 'kiko', 6: 'shelf' };
   const id = map[e.key];
   if (id) {
     const h = HOTSPOTS.find((x) => x.id === id);
-    game.eliasTarget = h.x + 130;
-    game.walking = true;
-    game.pendingAction = () => doHotspot(h);
+    if (h && h.scene === game.scene) {
+      game.niaTarget = Math.max(330, Math.min(1010, h.x));
+      game.niaFacing = game.niaTarget >= game.niaX ? 1 : -1;
+      game.walking = true;
+      game.pendingAction = () => doHotspot(h);
+    }
   }
   if (e.key === 'Enter' || e.key === ' ') {
     const step = currentStep(game.steps);
     if (step && step.hotspot === 'choice' && !game.choiceOpen) {
-      openChoice(step.n === 6 ? 1 : step.n === 8 ? 2 : 3);
+      game.choiceOpen = 14;
+      openChoice();
     }
   }
 });
@@ -384,6 +455,7 @@ window.__game = {
   game,
   clickAt,
   choose,
+  choosePay,
   say,
   stepsDone: () => stepsDone(game.steps),
   currentStep: () => currentStep(game.steps),

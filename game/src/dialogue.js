@@ -1,57 +1,67 @@
-// The Last Telegram Office, 1947 — dialogue.
+// Toko Kelontong Ajaib — The Little Magic Shop — dialogue.
 // One job: every line the game can speak. The opening line is the cover line;
-// the memory lines quote the player's earlier deliver/burn choices back at them.
+// the memory lines quote the player's earlier pay/haggle choice back at them.
 export const OPENING_LINE =
-  'STOP. The message was never meant for you. STOP.';
+  'The fireflies only glow for the honest. Are you honest, dear?';
 
-// All 28 dialogue lines, in the order the story can reach them. The proof shot
+// All 36 dialogue lines, in the order the story can reach them. The proof shot
 // prints DIALOGUE.length, so this list IS the count — never pad it with dead lines.
 export const DIALOGUE = [
-  // 1–4: the first telegram.
-  'STOP. The message was never meant for you. STOP.',
-  'Elias reads the tape twice. The address is wrong. The sender is not.',
-  'Morse on the tape: three shorts, three longs, three shorts. Someone is calling for help in a code meant for no one.',
-  'The key is warm. It has been tapping all night, and no one answered.',
-  // 5–8: decoding and the drawer.
-  'S O S, the chart says. But the rest of the tape spells a name: MARA.',
-  'Mara. The keeper who never came home. The sender knows her.',
-  'The drawer sticks. Three stamps inside, and only one of them is real.',
-  'The 1947 coronation stamp — misprinted, one of a kind, worth a year of wages. The sender will know it by the mark.',
-  // 9–12: stamping, the first choice, the sender answers.
-  'The stamp comes down hard. The reply is real now. It cannot be unsent.',
-  'Deliver it, and Mara is warned. Burn it, and the night stays quiet.',
-  'The wire hums before Elias chooses. The sender is listening.',
-  'Somewhere across the wire, a hand stops writing. Waiting.',
-  // 13–18: the second telegram and the memory.
-  'The second tape arrives before the first is cold.',
-  '“You delivered the first one. I counted the knock.” The sender remembers.',
-  '“You burned the first one. I counted the silence.” The sender remembers.',
-  '“You delivered the first one, and burned the second? No — you chose. I keep the count.”',
-  'The sender quotes Elias back to himself, word for word. No one forgets on this wire.',
-  '“Two telegrams, two choices. The third will ask for everything.”',
-  // 19–22: the pigeon, the loft, the roof.
-  'The pigeon watches from its cage. It has carried a hundred secrets and told none of them.',
-  'Up in the loft the rain sounds like static, and the city sleeps under it.',
-  '“The pigeon remembers the burn. It will not take ash.”',
-  '“The pigeon remembers the delivery. It will fly through anything for you.”',
-  // 23–25: the third telegram.
-  'The third tape is short. Three words, and the whole night in them.',
-  '“Tell her. Or do not. The wire ends at midnight either way.”',
-  'The midnight train whistles far below. The last choice is on the desk.',
-  // 26–28: the endings.
-  'Every word delivered. The pigeon rises, and Mara is warned before dawn.',
-  'Ashes at midnight. The office keeps its secret, and the wire goes quiet.',
-  'The split difference. Some words fly, some burn — and the sender keeps the count.',
+  // 1–4: the welcome and the recipe.
+  'The fireflies only glow for the honest. Are you honest, dear?',
+  'Welcome to the Little Magic Shop. Mind the jars — they bite the rude.',
+  'The lighthouse keeper is sick, and only a firefly remedy will do.',
+  'The recipe is in the book. Three fireflies, one moonpetal, one copper coin.',
+  // 5–8: the jar and the scale.
+  'Take the jar, dear. The fireflies chose you — they never choose wrong.',
+  'Three fireflies on the scale. Not two, not four — the recipe is fussy.',
+  'Balanced! The scale sings when the weight is true.',
+  'Kiko! That firefly was for the remedy, not for your dinner.',
+  // 9–12: Kiko, and where the moonpetal grows.
+  'Kiko drops the firefly, unbothered. Cats never apologise. They remember, though.',
+  'The moonpetal? Back room, top shelf. Mind the cat — he follows the smell of moonlight.',
+  'The back room smells of dried herbs and old rain.',
+  'Moonpetal, dried under a full moon. It hums when you hold it.',
+  // 13–16: the coin, and the choice Nia remembers.
+  'Back to the counter, dear. The scale is waiting.',
+  'One copper coin for the keeper\u2019s remedy. The shop must eat too.',
+  'You haggled over one copper coin. I remember — Nia remembers everything.',
+  'Full price, no fuss. The shop remembers kindness, dear.',
+  // 17–20: weighing the petal and brewing.
+  'The moonpetal on the scale. One petal, one coin, three fireflies — the recipe holds.',
+  'Balanced again. The scale never lies, and neither do you.',
+  'Now brew it. The jar, the petal, the coin\u2019s warmth — stir slow, think kind thoughts.',
+  'The remedy glows amber. It smells of summer and lamplight.',
+  // 21–24: the remedy is ready, and Nia quotes you back.
+  'The keeper will drink this and the light will return. If you let it.',
+  'You paid full price without a blink. The shop remembers kindness.',
+  'You haggled over one copper coin — and still brewed it true. I keep the count.',
+  'Kiko purrs at the remedy. The cat approves — and Kiko is never wrong.',
+  // 25–28: the final choice and the endings.
+  'The remedy is warm in your hands. The keeper waits across the bay.',
+  'Give it, keep it, or sell it? The fireflies are watching.',
+  'You give the remedy away. The keeper drinks, the light returns — and the whole bay glows a little warmer.',
+  'You keep the remedy for a rainy day. The keeper waits; the jar stays warm in your pocket.',
+  // 29–32: the sell ending, and what the shop remembers.
+  'You sell the remedy to the highest bidder. The coin is heavy — and the lighthouse stays dark tonight.',
+  'The fireflies dim when the choice is selfish. They brighten when it is kind.',
+  'Kiko curls on the counter. Whatever you chose, the cat saw it.',
+  'Nia writes it down in the ledger: every choice, every coin, every kindness.',
+  // 33–36: the close.
+  'The shop bell rings. Another customer, another story — but yours stays on the shelf.',
+  'Three fireflies, one petal, one coin. That is the whole recipe. The rest is what you do with it.',
+  'Come back tomorrow, dear. The shop remembers you now.',
+  'The little magic shop closes at dusk. The fireflies keep glowing all night.',
 ];
 
-// Ending lines by deliver-count (of the three choices): 3, 0, or mixed.
+// Ending lines by final choice: give, keep, or sell.
 export const ENDING_LINES = {
-  all: DIALOGUE[25],
-  none: DIALOGUE[26],
-  split: DIALOGUE[27],
+  give: DIALOGUE[26],
+  keep: DIALOGUE[27],
+  sell: DIALOGUE[28],
 };
 
-// Memory line for telegram 2, chosen by what the player did with telegram 1.
-export function memoryLineFor(firstChoice) {
-  return firstChoice === 'burn' ? DIALOGUE[14] : DIALOGUE[13];
+// Memory line for step 12, chosen by what the player did with the coin at step 9.
+export function memoryLineFor(payChoice) {
+  return payChoice === 'haggle' ? DIALOGUE[22] : DIALOGUE[21];
 }
